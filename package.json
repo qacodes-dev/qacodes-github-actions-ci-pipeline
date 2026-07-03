@@ -1,0 +1,26 @@
+{
+  "name": "qacodes-github-actions-ci-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reference GitHub Actions CI pipeline for a Playwright test-automation suite (Sauce Demo).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report reports/html",
+    "check:regression": "node scripts/check-regression.mjs reports/junit"
+  },
+  "keywords": [
+    "github-actions",
+    "ci",
+    "playwright",
+    "test-automation",
+    "reusable-workflow"
+  ],
+  "author": "qa.codes",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0"
+  }
+}

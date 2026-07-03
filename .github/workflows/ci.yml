@@ -1,0 +1,31 @@
+# PR / push caller. Stays thin: delegates the matrix to the reusable
+# test-suite workflow, then runs the gate over its results.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Abort superseded runs on the same branch/PR to save runner minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-suite:
+    name: Test suite
+    uses: ./.github/workflows/test-suite.yml
+    secrets: inherit
+
+  gate:
+    name: Gate
+    needs: test-suite
+    # Run even when a leg failed, so the gate can report critical regressions.
+    if: always()
+    uses: ./.github/workflows/gate.yml
+    secrets: inherit

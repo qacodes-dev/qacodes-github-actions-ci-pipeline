@@ -1,0 +1,37 @@
+# Nightly caller. Runs the FULL matrix on a cron schedule (UTC) to catch
+# dependency and environment drift before it reaches a pull request, plus
+# on-demand via workflow_dispatch.
+#
+# NOTE: schedule triggers only fire from the workflow file on the DEFAULT branch.
+name: Nightly
+
+on:
+  schedule:
+    # 03:00 UTC every day.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+# Let a nightly run finish rather than cancelling it if another is queued.
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-suite:
+    name: Full matrix
+    uses: ./.github/workflows/test-suite.yml
+    # Full browser × node fan-out (defaults already cover it; shown explicitly).
+    with:
+      browsers: '["chromium", "firefox", "webkit"]'
+      node-versions: '["18", "20"]'
+    secrets: inherit
+
+  gate:
+    name: Gate
+    needs: test-suite
+    if: always()
+    uses: ./.github/workflows/gate.yml
+    secrets: inherit

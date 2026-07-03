@@ -1,0 +1,36 @@
+# Reusable workflow (workflow_call): the merge gate.
+#
+# Downloads every leg's JUnit report from the current run, then runs
+# scripts/check-regression.mjs to fail on any @critical regression. Register the
+# job that calls this (`gate`) as the single required status check in branch
+# protection — one aggregating signal instead of one-per-matrix-leg.
+name: Gate (reusable)
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Critical-regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Pull every junit-<browser>-<node> artifact produced by test-suite.yml in
+      # this run into one folder for the regression scan.
+      - name: Download JUnit reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-*
+          path: reports/junit-all
+
+      - name: Check for critical regressions
+        run: node scripts/check-regression.mjs reports/junit-all
